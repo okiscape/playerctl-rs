@@ -125,6 +125,13 @@ fn position() {
 
 #[test]
 #[serial]
+fn position_and_length_get() {
+    let _position = PlayerCtl::position_get();
+    let _length = PlayerCtl::length_get();
+}
+
+#[test]
+#[serial]
 fn volume() {
     // Honestly, I don't know how playerctl's volume control works.
     // I could never get it to work.

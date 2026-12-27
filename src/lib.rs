@@ -172,6 +172,40 @@ impl PlayerCtl {
         }
     }
 
+    /// Returns the current playback position in seconds.
+    ///
+    /// # Panics
+    ///
+    /// Will panic if playerctl returns a value that cannot be parsed as a number.
+    #[must_use]
+    pub fn position_get() -> f64 {
+        command("playerctl position")
+            .trim()
+            .parse()
+            .expect("Failed to parse playback position")
+    }
+
+    /// Returns the length of the current track in seconds.
+    ///
+    /// Uses MPRIS `mpris:length` metadata (microseconds). If the player does not
+    /// report a length, returns `0.0`.
+    ///
+    /// # Panics
+    ///
+    /// Will panic if playerctl returns a non-empty length that cannot be parsed.
+    #[must_use]
+    pub fn length_get() -> f64 {
+        let micros = command("playerctl metadata mpris:length");
+        let micros = micros.trim();
+        if micros.is_empty() {
+            return 0.;
+        }
+        micros
+            .parse::<u64>()
+            .map(|us| us as f64 / 1_000_000.)
+            .expect("Failed to parse track length")
+    }
+
     /// Set the volume to the given percentage from 0 to 1.
     pub fn volume(percent: f32) {
         if percent < 0. {
